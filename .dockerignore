@@ -1,0 +1,17 @@
+.git
+.gitignore
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+*.json
+.env
+data
+docs
+tests
+gui
+google_integration
+report_app.py
+fill_test_data.py
+README.md

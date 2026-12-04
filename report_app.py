@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from tkinter import messagebox, ttk
 from typing import Any
 
-from google_sheets import DEFAULT_SHEET_NAME, GoogleSheetsCRUD
+from google_integration.google_sheets import DEFAULT_SHEET_NAME, GoogleSheetsCRUD
 
 ALL = "Все"
 FALLBACK_SUPPLIERS = [

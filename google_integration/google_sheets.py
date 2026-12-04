@@ -27,6 +27,7 @@ class GoogleSheetsCRUD:
         spreadsheet_id: str = DEFAULT_SPREADSHEET_ID,
         sheet_name: str = DEFAULT_SHEET_NAME,
         credentials_path: str | Path = DEFAULT_CREDENTIALS_PATH,
+        credentials: Any | None = None,
     ) -> None:
         if not spreadsheet_id:
             raise ValueError(
@@ -35,6 +36,14 @@ class GoogleSheetsCRUD:
             )
         self.spreadsheet_id = spreadsheet_id
         self.sheet_name = sheet_name
+        self._sheet_ids: dict[str, int] = {}
+        if credentials is not None:
+            self.credentials = credentials
+            self.credentials_path = Path(credentials_path)
+            self.service = build(
+                "sheets", "v4", credentials=credentials, cache_discovery=False
+            )
+            return
         self.credentials_path = Path(credentials_path)
         if not self.credentials_path.is_file():
             raise FileNotFoundError(
@@ -45,10 +54,10 @@ class GoogleSheetsCRUD:
         credentials = service_account.Credentials.from_service_account_file(
             str(self.credentials_path), scopes=SCOPES
         )
+        self.credentials = credentials
         self.service = build(
             "sheets", "v4", credentials=credentials, cache_discovery=False
         )
-        self._sheet_ids: dict[str, int] = {}
 
     def _range(self, a1_range: str | None = None, sheet_name: str | None = None) -> str:
         name = (sheet_name or self.sheet_name).replace("'", "''")
@@ -183,6 +192,24 @@ class GoogleSheetsCRUD:
 
     def _resolve_sheet_id(self) -> int:
         return self.get_sheet_id()
+
+    def get_sheet_names(self) -> list[str]:
+        metadata = (
+            self.service.spreadsheets()
+            .get(spreadsheetId=self.spreadsheet_id, fields="sheets.properties.title")
+            .execute()
+        )
+        return [
+            str(sheet.get("properties", {}).get("title", ""))
+            for sheet in metadata.get("sheets", [])
+            if sheet.get("properties", {}).get("title")
+        ]
+
+    def get_first_sheet_name(self) -> str:
+        names = self.get_sheet_names()
+        if not names:
+            raise ValueError("В таблице нет листов")
+        return names[0]
 
     def create_sheet(
         self, title: str, row_count: int = 200, column_count: int = 8

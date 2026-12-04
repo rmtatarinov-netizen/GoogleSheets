@@ -2,6 +2,15 @@
 .env
 *.json
 !requirements.json
+token.json
+client_secret*.json
+
+# База данных и локальные настройки GUI
+data/*.db
+data/*.db-*
+data/*.sqlite3
+data/*.sqlite3-*
+config/google_settings.json
 
 # Python
 __pycache__/
